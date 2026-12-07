@@ -37,7 +37,7 @@ local_source_dir = "public/source_data"
 repo_sources = {
     "HM": {         # dependency_name
         "repo": "RTIInternational/NHLBI-BDC-DMC-HM",
-        "commit": "fba4a52",
+        "commit": "656ac67",
         "file_paths": [
           "src/bdchm/schema/bdchm.yaml"
         ],
