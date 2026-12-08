@@ -245,7 +245,7 @@ export const ASSOCIATION_SLOTS = new Set<string>([]);
  * That is the safe key — it cannot silently capture an unrelated slot the way
  * a bare slot name can.
  *
- * All five are leaf classes (no subclasses), which is what keeps the induced
+ * All six are leaf classes (no subclasses), which is what keeps the induced
  * rule forward-only: there is no subtree under one of these for
  * ownership to be induced across. Re-check that after a schema sync — a
  * subclass added under any of these is the one change that would invalidate
@@ -257,6 +257,7 @@ export const REFERRED_TO_ENTITIES = new Set<string>([
   'Organization',     // 14
   'ImagingStudy',     // 1
   'Person',           // 1
+  'Questionnaire',    // 1 — a shared instrument; has_questionnaire is a lookup
 ]);
 
 /**
@@ -338,8 +339,8 @@ export const OWNERSHIP_RULES = [
     when: ({ range }) => REFERRED_TO_ENTITIES.has(range),
     verdict: 'own-bkwd',
     parentRule: 'owns-target-forward-by-default',
-    text: 'Any attribute pointing at one of these five entities (Participant, Visit, '
-      + 'Organization, ImagingStudy, Person) belongs to it, so ownership runs backward. '
+    text: 'Any attribute pointing at one of these six entities (Participant, Visit, '
+      + 'Organization, ImagingStudy, Person, Questionnaire) belongs to it, so ownership runs backward. '
       + 'A Condition does not contain its Participant: the Participant exists on its own, '
       + 'and the Condition is one of many records that belong to it. Decided by the target '
       + 'ENTITY, so it also covers attributes added to the schema later.',

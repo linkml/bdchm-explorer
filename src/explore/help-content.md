@@ -1050,7 +1050,7 @@ popover across the canvas onto the box holding its own spotlit row.
 - **Description:**
   The first exception is **:s[Belongs to target]{color=own-bkwd}** — the attribute's source entity belongs to what it points at, so ownership runs backward. Of the {{ownership-count:declared}} attributes in the schema, {{ownership-count:belongs-to-target-backward-by-entity.total}} fall into this group, including :s[{{relation:own-bkwd:Participant:Visit.associated_participant}}]{center color=entity}.
 
-  This group is decided **by entity**: any attribute that points at one of five target entities — **Participant**, **Visit**, **Organization**, **ImagingStudy** or **Person** — is classified :s[Belongs to target]{color=own-bkwd}. Since ownership runs backward, those five targets are the owners here. The {{ownership-count:belongs-to-target-backward-by-entity.total}} attributes
+  This group is decided **by entity**: any attribute that points at one of six target entities — **Participant**, **Visit**, **Organization**, **ImagingStudy**, **Person** or **Questionnaire** — is classified :s[Belongs to target]{color=own-bkwd}. Since ownership runs backward, those six targets are the owners here. The {{ownership-count:belongs-to-target-backward-by-entity.total}} attributes
   - point to {{ownership-count:belongs-to-target-backward-by-entity.owners}} distinct target entities (owners),
   - have {{ownership-count:belongs-to-target-backward-by-entity.attrs}} distinct attribute names,
   - and are defined on {{ownership-count:belongs-to-target-backward-by-entity.owned}} distinct source entities (owned).
@@ -1131,7 +1131,7 @@ popover across the canvas onto the box holding its own spotlit row.
   Every attribute that points from one entity to another is classified by one rule and two exceptions:
 
   - **:s[Owns target]{color=own-fwd}** — by default, an attribute owns what it points at: a list of things that are part of the source entity, or a fact about it. ({{ownership-count:owns-target-forward-by-default.total}} attributes)
-  - **:s[Belongs to target]{color=own-bkwd}, by entity** — an attribute pointing at **Participant**, **Visit**, **Organization**, **ImagingStudy** or **Person** belongs to it instead. ({{ownership-count:belongs-to-target-backward-by-entity.total}} attributes)
+  - **:s[Belongs to target]{color=own-bkwd}, by entity** — an attribute pointing at **Participant**, **Visit**, **Organization**, **ImagingStudy**, **Person** or **Questionnaire** belongs to it instead. ({{ownership-count:belongs-to-target-backward-by-entity.total}} attributes)
   - **:s[Belongs to target]{color=own-bkwd}, by attribute** — a few individual attributes point back at an entity that some other attribute owns. ({{ownership-count:belongs-to-target-backward-by-attribute.total}} attributes)
 
   The Legend counts each rule against the current schema, and its dropdowns list every attribute under each one.

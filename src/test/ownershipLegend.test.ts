@@ -160,7 +160,7 @@ describe('ownership legend', () => {
       const byEntity = groups.find(g => g.rule === 'belongs-to-target-backward-by-entity')!;
       const byAttr = groups.find(g => g.rule === 'belongs-to-target-backward-by-attribute')!;
 
-      expect(byTargetEntity(byEntity.pairs).size).toBe(5);
+      expect(byTargetEntity(byEntity.pairs).size).toBe(6);
       expect(byEntity.pairs.length).toBeGreaterThan(40);
 
       // The attribute-keyed one is the opposite shape: its 5 attributes land

@@ -106,9 +106,9 @@ describe('ownership legend pivots', () => {
     // Comparing one rule's shape against another's is what the count line is for.
     const { find } = await setup();
     fireEvent.click(find(/38\s*owners/));
-    fireEvent.click(find(/5\s*owners/));       // the entity-keyed exception
+    fireEvent.click(find(/6\s*owners/));       // the entity-keyed exception
     expect(find(/38\s*owners/).getAttribute('aria-expanded')).toBe('true');
-    expect(find(/5\s*owners/).getAttribute('aria-expanded')).toBe('true');
+    expect(find(/6\s*owners/).getAttribute('aria-expanded')).toBe('true');
   });
 
   /*
@@ -133,9 +133,9 @@ describe('ownership legend pivots', () => {
        * sections say "owners" and they read off opposite structural ends.
        */
       const { find, topRows } = await setup();
-      fireEvent.click(find(/5\s*owners/));
+      fireEvent.click(find(/6\s*owners/));
       const rows = topRows();
-      expect(rows.length).toBe(5);
+      expect(rows.length).toBe(6);
       expect(rows).toContain('Participant');
     });
 
@@ -160,7 +160,7 @@ describe('ownership legend pivots', () => {
    */
   test('a backward owners pivot nests attribute names under the owner', async () => {
     const { find } = await setup();
-    fireEvent.click(find(/5\s*owners/));
+    fireEvent.click(find(/6\s*owners/));
     const org = Array.from(document.querySelectorAll(TOP_ROWS))
       .find(n => labelOf(n) === 'Organization');
     expect(org).toBeDefined();
@@ -272,14 +272,14 @@ describe('ownership legend pivots', () => {
        * levels up with the target in between, so the leaf has to say it.
        */
       const { find } = await setup();
-      fireEvent.click(find(/5\s*owners/));
+      fireEvent.click(find(/6\s*owners/));
       const leaf = document.querySelector('.lt-leaf')!;
       expect(leaf.querySelector('.lt-c2')).toBeNull();
       expect(leaf.querySelector('.lt-c1')!.textContent).toMatch(/^\w+\s*\d/);
       expect(leaf.querySelector('.lt-c1')!.textContent).not.toMatch(/\w\.\w/);
 
-      fireEvent.click(find(/5\s*owners/));
-      fireEvent.click(find(/9\s*attrs/));
+      fireEvent.click(find(/6\s*owners/));
+      fireEvent.click(find(/10\s*attrs/));
       expect(document.querySelector('.lt-leaf .lt-c1')!.textContent)
         .toMatch(/^\w+\.\w+/);
     });
@@ -326,7 +326,7 @@ describe('ownership legend pivots', () => {
 
     test('the header changes with the pivot', async () => {
       const { find } = await setup();
-      fireEvent.click(find(/5\s*owners/));
+      fireEvent.click(find(/6\s*owners/));
       const heads = Array.from(document.querySelectorAll('.lt-head .lt-h'))
         .map(h => h.textContent!.replace(/\u00a0/g, ' ').trim());
       // Backward: the owner is the TARGET, and the arrow arrives at its label.
@@ -398,7 +398,7 @@ describe('ownership legend pivots', () => {
     // Seeding only the top level still made the reader click into every owner
     // to reach the attribute names beneath it (Siggie, 2026-09-15).
     const { find } = await setup();
-    fireEvent.click(find(/5\s*owners/));
+    fireEvent.click(find(/6\s*owners/));
     const org = Array.from(document.querySelectorAll(TOP_ROWS))
       .find(n => labelOf(n) === 'Organization')!;
     expect(org.hasAttribute('data-open')).toBe(true);
@@ -438,10 +438,11 @@ describe('ownership legend pivots', () => {
     await setup();
     const text = document.body.textContent!;
     expect(text).not.toContain('{{');
-    // The accounting that anchors the panel: 149 = 90 forward + 59 backward
-    // (was 89 + 60 until SdohObservation.related_questionnaire_item left
-    // NAMED_BACK_POINTERS, 2026-09-16).
-    expect(text.replace(/\s+/g, ' ')).toMatch(/149 attributes in the schema/);
+    // The accounting that anchors the panel: 155 = 95 forward + 60 backward
+    // (149 = 90 + 59 until the 2026-12 schema sync added associated_artifact
+    // to every Observation and QuestionnaireResponse.has_questionnaire, and
+    // Questionnaire joined REFERRED_TO_ENTITIES).
+    expect(text.replace(/\s+/g, ' ')).toMatch(/155 attributes in the schema/);
   });
 
   /*
