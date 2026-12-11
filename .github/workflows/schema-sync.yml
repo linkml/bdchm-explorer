@@ -1,13 +1,16 @@
 name: Schema sync
 
 # Watches the upstream BDCHM schema (RTIInternational/NHLBI-BDC-DMC-HM,
-# src/bdchm/schema/bdchm.yaml). When the pinned commit is behind main, pulls the
-# new schema, regenerates the downstream artifact (bdchm.processed.json — what
-# the app loads), and opens a PR with the diff.
+# src/bdchm/schema/bdchm.yaml). When upstream main has a commit to bdchm.yaml
+# newer than the pinned one, pulls the new schema, regenerates the downstream
+# artifact (bdchm.processed.json — what the app loads), and opens a PR with the
+# diff. Upstream commits that don't touch bdchm.yaml don't open a PR.
 #
 # The pipeline lives in scripts/download_source_data.py:
-#   --check   exit 1 if the pinned commit is behind upstream main, 0 if current
-#   --update  bump the pin (edits the script), re-download, regenerate schemas
+#   --check   exit 1 if upstream main has a newer commit to bdchm.yaml than the
+#             pinned one, 0 if current
+#   --update  bump the pin to that commit (edits the script), re-download,
+#             regenerate schemas
 
 on:
   schedule:
