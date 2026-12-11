@@ -23,7 +23,7 @@ import sys
 import json
 import argparse
 from pathlib import Path
-from urllib import request
+from urllib import parse, request
 from urllib.error import URLError, HTTPError
 
 try:
@@ -49,31 +49,71 @@ repo_sources = {
 }
 
 
-def get_latest_commit(repo: str, branch: str = "main") -> str | None:
+def _github_get(path: str):
+    """GET a GitHub REST API path and return the decoded JSON."""
+    req = request.Request(f"https://api.github.com/{path}",
+                          headers={"Accept": "application/vnd.github.v3+json"})
+    with request.urlopen(req) as response:
+        return json.loads(response.read().decode())
+
+
+def get_latest_commit(repo: str, file_paths: list[str], branch: str = "main") -> str | None:
     """
-    Get the latest commit SHA from a GitHub repository.
+    Get the newest commit on `branch` that touched any of `file_paths`.
+
+    Only commits to the files we download count. Asking for the branch head
+    instead opened a sync PR for every upstream commit, including ones that
+    only regenerate upstream's own artifacts and leave bdchm.yaml untouched.
 
     Args:
         repo: Repository in format "owner/repo"
+        file_paths: Paths in the repo that we download
         branch: Branch name (default: main)
 
     Returns:
         Short commit SHA (7 chars) or None if failed
     """
-    api_url = f"https://api.github.com/repos/{repo}/commits/{branch}"
+    newest = None  # (committer date, sha)
     try:
-        req = request.Request(api_url, headers={"Accept": "application/vnd.github.v3+json"})
-        with request.urlopen(req) as response:
-            data = json.loads(response.read().decode())
-            return data["sha"][:7]
+        for file_path in file_paths:
+            commits = _github_get(
+                f"repos/{repo}/commits?sha={branch}&path={parse.quote(file_path)}&per_page=1")
+            if not commits:
+                continue
+            c = commits[0]
+            key = (c["commit"]["committer"]["date"], c["sha"])
+            if newest is None or key > newest:
+                newest = key
     except Exception as e:
         print(f"  ✗ Failed to get latest commit for {repo}: {e}", file=sys.stderr)
         return None
+    if newest is None:
+        print(f"  ✗ No commits on {repo}@{branch} touch {file_paths}", file=sys.stderr)
+        return None
+    return newest[1][:7]
+
+
+def is_newer(repo: str, current: str, latest: str) -> bool | None:
+    """
+    True if `latest` is strictly after the pinned `current` commit.
+
+    The pin can legitimately be NEWER than the last commit that touched our
+    files (it was set by an older head-of-branch check, or by hand), and a
+    plain `!=` would then move the pin backwards. Returns None on API failure.
+    """
+    try:
+        status = _github_get(f"repos/{repo}/compare/{current}...{latest}")["status"]
+    except Exception as e:
+        print(f"  ✗ Failed to compare {current}...{latest} on {repo}: {e}", file=sys.stderr)
+        return None
+    # ahead: latest descends from current. diverged: upstream rewrote history
+    # under the pin, so the pin is stale either way.
+    return status in ("ahead", "diverged")
 
 
 def check_for_updates() -> dict[str, tuple[str, str]]:
     """
-    Check if any repo sources have newer commits available.
+    Check if any repo sources have newer commits to the files we download.
 
     Returns:
         Dict of {dep_name: (current_commit, latest_commit)} for outdated repos
@@ -84,8 +124,8 @@ def check_for_updates() -> dict[str, tuple[str, str]]:
             continue
         repo = config["repo"]
         current = config["commit"]
-        latest = get_latest_commit(repo)
-        if latest and latest != current:
+        latest = get_latest_commit(repo, config["file_paths"])
+        if latest and latest != current and is_newer(repo, current, latest):
             outdated[dep_name] = (current, latest)
     return outdated
 
